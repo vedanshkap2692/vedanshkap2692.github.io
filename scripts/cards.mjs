@@ -28,15 +28,16 @@ function card({ kicker, title, lines = [], accent = '#e0582b', big, sfx, seed = 
 <rect width="1600" height="1000" fill="url(#dots)"/>
 <g fill="#1b1a17" opacity=".85">${speedLines(1180, 470, 120, seed)}</g>
 <circle cx="1180" cy="470" r="300" fill="#f4efe4"/>
+<rect x="60" y="60" width="760" height="880" fill="#f4efe4"/><rect x="60" y="60" width="760" height="880" fill="url(#dots)"/><line x1="820" y1="60" x2="820" y2="940" stroke="#1b1a17" stroke-width="10"/>
 <circle cx="1180" cy="470" r="300" fill="url(#dots2)" opacity=".35"/>
 <circle cx="1180" cy="470" r="300" fill="none" stroke="#1b1a17" stroke-width="10"/>
 ${big ? `<text x="1180" y="${470 + 60}" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="${big.length > 5 ? 120 : 170}" fill="#1b1a17">${esc(big)}</text>` : ''}
 <rect x="40" y="40" width="1520" height="920" fill="none" stroke="#1b1a17" stroke-width="14"/>
 <rect x="80" y="110" width="${Math.min(760, 40 + kicker.length * 22)}" height="64" fill="#1b1a17"/>
 <text x="104" y="155" font-family="'Courier New', monospace" font-weight="700" font-size="34" fill="#f4efe4" letter-spacing="2">${esc(kicker.toUpperCase())}</text>
-${t.map((l, i) => `<text x="80" y="${290 + i * 108}" font-family="Impact, 'Arial Black', sans-serif" font-size="104" fill="#1b1a17">${esc(l)}</text>`).join('\n')}
+${t.map((l, i) => `<text x="80" y="${290 + i * 108}" font-family="Impact, 'Arial Black', sans-serif" font-size="${t.some((l) => l.length > 12) ? 84 : 104}" fill="#1b1a17">${esc(l)}</text>`).join('\n')}
 <rect x="80" y="${300 + (t.length - 1) * 108 + 24}" width="220" height="14" fill="${accent}"/>
-${lines.map((l, i) => `<text x="80" y="${430 + (t.length - 1) * 108 + i * 58}" font-family="Georgia, serif" font-size="40" fill="#1b1a17">${esc(l)}</text>`).join('\n')}
+${lines.map((l, i) => `<text x="80" y="${430 + (t.length - 1) * 108 + i * 58}" font-family="Georgia, serif" font-size="34" fill="#1b1a17">${esc(l)}</text>`).join('\n')}
 ${sfx ? `<g transform="translate(1380 860) rotate(-8)"><text text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="92" fill="${accent}" stroke="#1b1a17" stroke-width="5" paint-order="stroke">${esc(sfx)}</text></g>` : ''}
 </svg>`
 }
