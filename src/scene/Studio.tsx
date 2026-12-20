@@ -1,6 +1,6 @@
 import { ContactShadows, Environment, Lightformer, RoundedBox } from '@react-three/drei'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { Suspense, useMemo, useRef, type ReactNode } from 'react'
+import { lazy, Suspense, useMemo, useRef, type ReactNode } from 'react'
 import { BackSide, MathUtils, type Group } from 'three'
 import { projects, slidesOf } from '../content/projects'
 import type { Route } from '../route'
@@ -14,6 +14,9 @@ import { Projector } from './Projector'
 import { SET } from './shots'
 import { hoverTag } from './Tags'
 import { Typewriter } from './Typewriter'
+
+// the physics (and Rapier's wasm) loads after the set is up
+const Playground = lazy(() => import('./Playground').then((m) => ({ default: m.Playground })))
 
 // The set: a white photo-studio cove, one desk, and the four objects that are
 // the site's pages.
@@ -95,6 +98,9 @@ export function Studio({ route, at, go, begun, onPhoto }: Props) {
       </group>
       <Suspense fallback={null}>
         <Props />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Playground route={route} />
       </Suspense>
     </>
   )

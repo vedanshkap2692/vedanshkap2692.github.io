@@ -1,6 +1,9 @@
 # Notice
 
-Work by other people in this repository.
+This site is a fork of [hitianqi/desk-portfolio](https://github.com/hitianqi/desk-portfolio)
+(MIT, Copyright Tianqi Zhao), modified by Vedansh Kapoor: new content, a Rapier physics
+playground, the "Constants of the Universe" panel, the Lab page of ML toys and manga-panel art.
+
 
 ## Henry Heffernan's portfolio (MIT)
 

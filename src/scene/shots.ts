@@ -45,7 +45,7 @@ type Frame = {
 // framing rather than a crop of the desktop one.
 export type Shot = Frame & { phone: Frame }
 
-export const SHOTS: Record<Route, Shot> = {
+export const SHOTS = {
   landing: {
     // square on to the slide: the slide and the desk share the vertical
     // centre line, the chair turned off to the right so the middle stays open
@@ -87,6 +87,15 @@ export const SHOTS: Record<Route, Shot> = {
     // the phone's sheet covers the lower half, so the set sits high and centred
     phone: { position: [0.73, 1.3, 1.45], target: [0.68, 0.42, -0.1], fov: 50, fit: 0.95 },
   },
+} as Record<Route, Shot>
+
+// The Lab page reads on its own sheet over the set; the camera leans in on the mug
+// and plant (coffee and photosynthesis: the two energy sources of research).
+SHOTS.lab = {
+  position: [-0.55, 1.35, 1.5],
+  target: [-0.45, 0.9, -0.1],
+  fov: 30,
+  phone: { position: [-0.45, 1.3, 1.6], target: [-0.45, 0.85, -0.1], fov: 50, fit: 1.0 },
 }
 
 // Where a first visit to the landing opens, before the click: high and to the

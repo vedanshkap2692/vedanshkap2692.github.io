@@ -1,0 +1,64 @@
+/* The Lab: one long sheet of paper over the dimmed set */
+.lab {
+  position: fixed; inset: 0; overflow-y: auto; pointer-events: auto;
+  padding: 72px 16px 48px; background: rgba(20, 18, 16, 0.55);
+  -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+}
+.lab__sheet {
+  max-width: 980px; margin: 0 auto; padding: 44px clamp(18px, 5vw, 56px) 32px;
+  background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  background-image: radial-gradient(rgba(43, 41, 37, 0.07) 1px, transparent 1px); background-size: 18px 18px;
+}
+.lab__kicker { margin: 0; font: 13px var(--type); color: #e25c2c; }
+.lab__head h1 { margin: 6px 0 14px; font: 500 clamp(28px, 4.4vw, 46px)/1.08 var(--serif); letter-spacing: -0.01em; }
+.lab__lede { max-width: 64ch; margin: 0 0 18px; font: 17px/1.6 var(--serif); color: #3d3a34; }
+.lab__toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.lab__toc a { padding: 4px 10px; background: #141210; color: #f4f0e8; font: 13px var(--type); text-decoration: none; }
+.lab__toc a:nth-child(odd) { rotate: -1deg; }
+.lab__toc a:nth-child(even) { rotate: 1deg; }
+.lab__toc a:hover { background: #e25c2c; }
+.lab__card { margin-top: 44px; padding-top: 28px; border-top: 1px dashed rgba(43, 41, 37, 0.3); scroll-margin-top: 20px; }
+.lab__cardhead { display: flex; gap: 16px; align-items: flex-start; }
+.lab__num { font: 600 28px/1 var(--type); color: #e25c2c; }
+.lab__card h2 { margin: 0; font: 500 26px/1.15 var(--serif); }
+.lab__joke { margin: 4px 0 0; font: italic 16px/1.45 var(--serif); color: var(--muted); }
+.lab__how { max-width: 70ch; margin: 14px 0 16px; font: 15px/1.6 var(--sans); }
+.lab__caption { margin: 12px 0 0; padding-left: 12px; border-left: 3px solid #e25c2c; font: 13px/1.55 var(--type); color: #4a463f; }
+.lab__foot { margin-top: 48px; padding-top: 18px; border-top: 1px solid rgba(43, 41, 37, 0.2); font: 13px/1.6 var(--type); color: var(--muted); }
+
+.toy { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start;
+  padding: 14px; background: #fff; border: 1.5px solid #141210; box-shadow: 5px 5px 0 #141210; }
+.toy--attn, .toy--pachinko, .toy--loss { grid-template-columns: 1fr; }
+.toy--loading { display: block; padding: 40px; text-align: center; font: 13px var(--type); color: var(--muted); }
+.toy__canvas { display: block; width: 100%; background: #fbfaf6; border: 1px solid rgba(20, 18, 16, 0.15); touch-action: none; }
+.toy__canvas--square { aspect-ratio: 1; }
+.toy__canvas--wide { height: clamp(280px, 46vw, 420px); }
+.toy__canvas--tall { height: clamp(360px, 56vw, 480px); }
+.toy__canvas--grab { cursor: grab; }
+.toy__canvas--grab:active { cursor: grabbing; }
+.toy--loss .toy__canvas { touch-action: pan-y; }
+.toy__controls { display: flex; flex-direction: column; gap: 12px; }
+.toy__slider { display: flex; flex-direction: column; gap: 6px; font: 13px var(--type); }
+.toy__slider input { width: 100%; accent-color: #e25c2c; }
+.toy__stats { display: flex; flex-direction: column; gap: 4px; margin: 0; font: 13px/1.5 var(--type); color: #3d3a34; }
+.toy__stats b { font-size: 22px; color: #141210; }
+.toy__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.toy__buttons button { padding: 6px 12px; border: 1.5px solid #141210; background: var(--paper); color: #141210; font: 13px var(--type); cursor: pointer;
+  box-shadow: 2px 2px 0 #141210; transition: transform 120ms var(--ease), box-shadow 120ms var(--ease); }
+.toy__buttons button:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #141210; }
+.toy__buttons button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 #141210; }
+.toy__buttons button[aria-pressed='true'], .toy__buttons .toy__go { background: #141210; color: #f4f0e8; }
+.toy__buttons button:disabled { opacity: 0.45; cursor: not-allowed; }
+.toy__legend { display: flex; align-items: center; gap: 6px; margin: 0; font: 12px var(--type); }
+.toy__legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 6px; }
+.toy__prompt { margin: 0; font: 17px/1.5 var(--serif); }
+.toy__sampled { padding: 0 6px; background: #141210; color: #f4f0e8; font: 600 15px var(--type); }
+
+@media (max-width: 720px) {
+  .lab { padding: 60px 0 0; }
+  .lab__sheet { padding-top: 28px; box-shadow: none; }
+  .toy { grid-template-columns: 1fr; box-shadow: 3px 3px 0 #141210; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab { scroll-behavior: auto; }
+}

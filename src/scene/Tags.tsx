@@ -19,6 +19,8 @@ const ANCHORS: Record<TagRoute, readonly [number, number, number]> = {
   experience: [SET.typewriter[0], SET.typewriter[1] + 0.45, SET.typewriter[2]],
   // hung on the pinboard's top edge, which leans back
   about: [SET.corkboard[0], SET.corkboard[1] + 0.32, SET.corkboard[2] - 0.07],
+  // over the mug: the lab runs on coffee
+  lab: [SET.mug[0], SET.mug[1] + 0.26, SET.mug[2]],
 }
 
 const els = new Map<TagRoute, HTMLAnchorElement>()

@@ -7,9 +7,11 @@ import { Intro } from './Intro'
 import { site } from './content/site'
 import { photos } from './content/board'
 import { projects } from './content/projects'
-import { LangToggle, Notebook, PaperRoll, PhotoViewer, SoundToggle } from './pages/Pages'
+import { Notebook, PaperRoll, PhotoViewer, SoundToggle } from './pages/Pages'
 import { t, useLang } from './lang'
 import { Projects } from './pages/Projects'
+import { Lab } from './pages/Lab'
+import { ConstantsPanel } from './scene/ConstantsPanel'
 import { lightsOn, sfx } from './sound'
 import { LABELS, pathOf, useRoute, type Route } from './route'
 import { CameraRig } from './scene/CameraRig'
@@ -18,7 +20,7 @@ import { SlideTracker } from './scene/Projection'
 import { Studio, type TrayAt } from './scene/Studio'
 import { TagTracker, Tags } from './scene/Tags'
 
-const PAGES = ['projects', 'experience', 'about'] as const
+const PAGES = ['projects', 'lab', 'experience', 'about'] as const
 
 export default function App() {
   const [route, go, path] = useRoute()
@@ -91,9 +93,18 @@ export default function App() {
       {/* the settings in the corner, once the set is lit */}
       {begun && (
         <div className="settings">
-          <LangToggle />
           <SoundToggle />
         </div>
+      )}
+      {begun && route === 'landing' && <ConstantsPanel />}
+      {begun && route === 'landing' && (
+        <aside className="tldr" aria-label="Quick overview">
+          <strong>TL;DR</strong> I run the AI &amp; DS vertical at FarMart. Built a Hindi voice agent (~7,000 real calls), an agentic
+          pricing pipeline (97.7% recall), a paper on 2-bit agents, and won a national AML hackathon.{' '}
+          <a href="/projects" onClick={link(go, 'projects')}>Projects</a> · <a href="/lab" onClick={link(go, 'lab')}>Lab</a> ·{' '}
+          <a href={`mailto:${site.email}`}>Email</a>
+          <em>Psst: kick the football.</em>
+        </aside>
       )}
 
       {route !== 'landing' && (
@@ -117,6 +128,7 @@ export default function App() {
         {/* the sheet's paper is drawn to its length, so a new language feeds a new sheet */}
         {route === 'experience' && <PaperRoll key={lang} />}
         {route === 'about' && <Notebook onPhoto={setPhoto} />}
+        {route === 'lab' && <Lab />}
       </main>
       {route === 'about' && photo !== null && <PhotoViewer photos={photos} at={photo} setAt={setPhoto} />}
       <Grain />

@@ -13,15 +13,14 @@ import { t } from './lang'
 type Line = { text: string; cmd?: boolean; gate?: boolean }
 
 const CALL = [
-  ['SET', 'a white cove, one desk'],
-  ['LIGHTS', 'rigged'],
-  ['DESK', 'dressed'],
-  ['PROJECTOR', 'lamp warm'],
-  ['TYPEWRITER', 'ribbon inked'],
-  ['NOTEBOOK', 'open'],
-  ['PINBOARD', 'pinned'],
+  ['GRAVITY', '9.81 m/s² (adjustable, sorry Newton)'],
+  ['VOICE_AGENT', 'on a call, speaking Hindi'],
+  ['LLM', 'tool-calling, not hallucinating (today)'],
+  ['FOOTBALL', 'inflated'],
+  ['ANIME', 'paused mid-episode'],
+  ['SARCASM', 'loaded'],
 ]
-const TICK = 32
+const TICK = 18
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function script(loaded: number, when: string): Line[] {
@@ -30,12 +29,12 @@ function script(loaded: number, when: string): Line[] {
     { text: `studio 1 · ${t(site.place, 'en')}` },
     { text: `last login: ${when} on ttys001` },
     { text: '' },
-    { text: '$ cat call-sheet.txt', cmd: true },
+    { text: '$ cat constants.yaml', cmd: true },
     ...CALL.map(([what, state]) => ({ text: `${what.padEnd(12)}${state}` })),
     { text: '' },
-    { text: '$ load set', cmd: true },
+    { text: '$ python train.py --epochs 1', cmd: true },
     { text: `[${'#'.repeat(filled)}${'.'.repeat(20 - filled)}] ${String(Math.round(loaded)).padStart(3)}%` },
-    { text: 'set loaded. quiet on set.', gate: true },
+    { text: 'loss converged. suspiciously fast.', gate: true },
     { text: '' },
   ]
 }

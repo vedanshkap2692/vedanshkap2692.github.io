@@ -1,0 +1,22 @@
+/* the constants of the universe: a small panel, bottom left, like the settings labels */
+.constants {
+  position: fixed; left: 20px; bottom: 16px; z-index: 20; width: 248px;
+  background: rgba(251, 250, 246, 0.88); padding: 10px 12px 12px;
+  color: var(--muted); font: 12px var(--type);
+  backdrop-filter: blur(4px);
+}
+.constants__head { display: flex; justify-content: space-between; align-items: baseline; color: var(--ink); cursor: pointer; border: 0; background: none; padding: 0; width: 100%; font: inherit; }
+.constants__head span:last-child { color: var(--muted); }
+.constants__body { margin-top: 8px; display: grid; gap: 8px; }
+.constants label { display: grid; gap: 3px; }
+.constants__row { display: flex; justify-content: space-between; }
+.constants__row b { color: var(--ink); font-weight: normal; }
+.constants input[type='range'] { width: 100%; accent-color: #d4612f; margin: 0; }
+.constants__presets { display: flex; gap: 4px; flex-wrap: wrap; }
+.constants__presets button, .constants__chaos {
+  border: 1px solid rgba(59, 58, 55, 0.25); background: transparent; padding: 2px 7px;
+  font: 11px var(--type); color: var(--muted); cursor: pointer;
+}
+.constants__presets button[aria-pressed='true'], .constants__chaos[aria-pressed='true'] { color: #fff; background: #d4612f; border-color: #d4612f; }
+.constants__quip { color: var(--ink); font-style: italic; line-height: 1.35; min-height: 2.7em; }
+@media (max-width: 640px) { .constants { left: 10px; bottom: 10px; width: 200px; } }

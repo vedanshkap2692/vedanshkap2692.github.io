@@ -1,3 +1,14 @@
+# vedanshkap2692.github.io
+
+Vedansh Kapoor's portfolio: one 3D desk with real physics (kick the football, change gravity), the
+Lab (live ML toys: quantize a network to 1 bit, race optimizers on a loss surface you sculpt,
+attention as springs, next-token pachinko), projects, experience and notes.
+
+Fork of [hitianqi/desk-portfolio](https://github.com/hitianqi/desk-portfolio) (MIT). See NOTICE.md.
+Deploy: `npm run build && cp dist/index.html dist/404.html`, then publish `dist/` to the `gh-pages` branch.
+
+---
+
 <p align="center">
   <img src="docs/preview/1440x900-landing.jpg" width="960" alt="A studio set with one desk: a projector throwing a title slide with Your Name on the wall, a typewriter, a pinboard and a notebook, each tagged with the page it opens">
 </p>

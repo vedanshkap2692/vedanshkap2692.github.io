@@ -325,3 +325,14 @@ a { color: inherit; }
   .paper-slot { position: static; translate: none; width: auto; clip-path: none; }
   .sheet--paper { height: auto; translate: none !important; overflow: visible; padding: 0; background: none; box-shadow: none; text-shadow: none; }
 }
+
+/* the 30-second overview on the landing, before anyone has to touch anything */
+.tldr {
+  position: fixed; top: 16px; left: 16px; z-index: 5; max-width: 380px;
+  background: #f4efe4; color: #1b1a17; border: 3px solid #1b1a17; box-shadow: 6px 6px 0 #1b1a17;
+  padding: 12px 14px; font: 400 14px/1.45 'IBM Plex Mono', monospace;
+}
+.tldr strong { background: #1b1a17; color: #f4efe4; padding: 1px 6px; margin-right: 6px; }
+.tldr a { color: #c4461d; font-weight: 600; }
+.tldr em { display: block; margin-top: 6px; font-size: 12px; opacity: .7; }
+@media (max-width: 640px) { .tldr { top: auto; bottom: 64px; left: 8px; right: 8px; max-width: none; font-size: 12px; } }

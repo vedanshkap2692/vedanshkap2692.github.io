@@ -1,35 +1,32 @@
-// The notebook on the About desk. Newest entry is the open page; older
-// ones are earlier pages. Paragraphs are separated by a blank line;
-// [text](/about/x.jpg) opens that picture over the page, ![alt](/about/x.jpg)
-// puts a small round picture in the line, and
-// ![alt](/about/x.jpg /about/full/x.jpg) opens the larger one on click.
+// The notebook on the About desk. Newest entry is the open page.
 
 import type { Text } from '../lang'
 
-export type Note = {
-  date: string
-  title: Text
-  body: Text
-}
+export type Note = { date: string; title: Text; body: Text }
 
-// A square print at the head of the notebook page, whichever entry is open (480×480).
-export const portrait = { src: '/about/portrait.jpg', alt: 'A placeholder for your portrait' }
+export const portrait = { src: '/about/portrait.svg', alt: 'A manga-style sticker of Vedansh' }
 
 export const notes: Note[] = [
   {
-    date: '2026-01-01',
-    title: { en: 'About me', zh: '关于我' },
-    body: {
-      en: `Hi, I’m Your Name, a product engineer in [Your City](/about/place.jpg).
+    date: '2026-12-20',
+    title: 'About me',
+    body: `Hi, I'm Vedansh. I run the AI & Data Science vertical at FarMart, which mostly means I decide what we build, then build it, then get paged when it misbehaves.
 
-This is the notebook: write a few short paragraphs about who you are, what you care about, and what you do when you are not working. A new entry goes at the top of src/content/notes.ts and becomes the open page.
+My favourite thing I've made is a voice agent that phones farmers' suppliers in Hindi and books real deals. My second favourite thing is the bug where it confidently invented one. (Fixed. Three causes. Timezones were one of them, obviously.)
 
-A picture can sit in the line, like this one ![A small picture](/about/sticker.jpg /about/full/sticker.jpg), and opens whole on click.`,
-      zh: `你好，我是 Your Name，一名在[你的城市](/about/place.jpg)工作的产品工程师。
+Before that: a physics nerd. I was in the IPhO cohort in 2020, which is why every slider on this site is secretly a physical constant. Then IIT Bhilai, a computer-vision fellowship at IIT Bombay, and too many hackathons. We won one: 1st nationally at iDEA 2.0, for TraceX.
 
-这里是笔记本：用几段短文写写你是谁、在意什么、工作之外做些什么。新的一篇写在 src/content/notes.ts 的最前面，就会成为翻开的那一页。
+Off the clock: anime, football, and arguing that attention is just a very expensive spring system. Kick the ball on the landing page. Change gravity. Break a model in the Lab. I'll wait.`,
+  },
+  {
+    date: '2026-12-12',
+    title: 'Things I believe (lightly)',
+    body: `Evals before vibes. If a number isn't on blind labels, it's a mood.
 
-图片可以放在行内，比如这张 ![一张小图](/about/sticker.jpg /about/full/sticker.jpg)，点开能看大图。`,
-    },
+Tools beat prompt-stuffing. A model that can look things up doesn't need to remember them, and can't quote yesterday's price.
+
+The boring fix is usually the real one: a timezone, a unit, a field nobody writes.
+
+Below four bits, small agents stop calling tools. I wrote a paper about it, so now it's a belief with a bibliography.`,
   },
 ]
