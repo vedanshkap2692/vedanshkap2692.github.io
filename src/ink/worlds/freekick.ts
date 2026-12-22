@@ -87,7 +87,7 @@ export function freekick(): FreeKick {
         for (let i = 0; i < 4 && state === 'fly'; i++) {
           const z = pos.z, r = pull(pos, vel, dt / 4)
           if (r < 0.62) end('eaten')
-          else if (z > keeper.position.z && pos.z <= keeper.position.z && Math.abs(pos.x - keeper.position.x) < 1.25 && pos.y < FLOOR + 2.5) end('saved')
+          else if (z > keeper.position.z && pos.z <= keeper.position.z && Math.abs(pos.x - keeper.position.x) < 1.05 && pos.y < FLOOR + 2.5) end('saved')
           else if (z > GOAL.z && pos.z <= GOAL.z && Math.abs(pos.x) < GOAL.w && pos.y < top) end('goal')
           else if (pos.z < GOAL.z - 6 || Math.abs(pos.x) > 13 || pos.z > 13) end('wide')
           else if (fly > 4.5) end('orbit')
@@ -124,7 +124,7 @@ export function freekick(): FreeKick {
 
       // the keeper reads the shot, badly
       const before = dive
-      dive += ((state === 'fly' && fly > 0.45 ? clamp(pos.x * 0.55, -2.6, 2.6) : Math.sin(t * 1.25) * 2.5) - dive) * Math.min(1, dt * 3.2)
+      dive += ((state === 'fly' && fly > 0.75 ? clamp(pos.x * 0.4, -1.8, 1.8) : Math.sin(t * 1.25) * 2) - dive) * Math.min(1, dt * 3.2)
       keeper.position.set(dive, FLOOR + 0.9 + Math.abs(Math.sin(t * 5)) * 0.14, GOAL.z + 0.5)
       keeper.rotation.z = clamp((before - dive) * 6, -0.5, 0.5)
 
