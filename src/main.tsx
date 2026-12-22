@@ -1,7 +1,12 @@
+import { lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App'
-import './styles.css'
+import Site from './ink/Site'
 
-// No StrictMode: its double mount races drei's <Html>, which gives each label
-// its own React root, and a label can silently fail to mount in dev.
-createRoot(document.getElementById('root')!).render(<App />)
+// /desk is the first version of this site: one quiet 3D desk, kept because it
+// is lovely. Everything else is the ink.
+const Desk = lazy(async () => {
+  await import('./styles.css')
+  return import('./App')
+})
+const quiet = location.pathname.startsWith('/desk')
+createRoot(document.getElementById('root')!).render(quiet ? <Suspense><Desk /></Suspense> : <Site />)

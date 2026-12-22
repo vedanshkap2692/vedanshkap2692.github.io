@@ -6,11 +6,11 @@ import type { Text } from './lang'
 export type Route = 'landing' | 'projects' | 'experience' | 'about' | 'lab'
 
 const PATHS: Record<Route, string> = {
-  landing: '/',
-  projects: '/projects',
-  experience: '/experience',
-  about: '/about',
-  lab: '/lab',
+  landing: '/desk',
+  projects: '/desk/projects',
+  experience: '/desk/experience',
+  about: '/desk/about',
+  lab: '/desk/lab',
 }
 
 // what the nav and the tags on the set call each page
@@ -23,7 +23,7 @@ export const LABELS: Record<Exclude<Route, 'landing'>, Text> = {
 
 // /projects/<id> is the projects shot, opened on that project's tray
 function fromPath(path: string): Route {
-  const clean = '/' + (path.split('/')[1] ?? '')
+  const clean = ('/desk/' + (path.split('/')[2] ?? '')).replace(/\/$/, '')
   return (Object.keys(PATHS) as Route[]).find((r) => PATHS[r] === clean) ?? 'landing'
 }
 

@@ -9,6 +9,6 @@ export const photos: Photo[] = [
   p('gff', 'Global Fintech Fest'),
   p('iphO', 'IPhO cohort 2020'),
   p('amazon', 'Amazon ML · top 0.5%'),
-  p('football', 'Sunday league legend*'),
-  p('anime', 'Currently rewatching'),
+  p('football', 'Football, always'),
+  p('anime', 'One more episode'),
 ]

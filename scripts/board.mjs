@@ -20,7 +20,7 @@ const B = {
   gff: { big: 'GFF', line1: 'ON STAGE', line2: 'scale AI before FinTech', bg: '#8fb3d9' },
   iphO: { big: 'F=ma', line1: 'PHYSICS NERD', line2: 'IPhO cohort 2020', bg: '#e8a0a0' },
   amazon: { big: '0.5%', line1: 'AMAZON ML', line2: 'rank 334 / 66,800', bg: '#f0c08a' },
-  football: { big: '⚽', line1: 'GOOOAL', line2: '*legend status disputed', bg: '#9fd39f' },
+  football: { big: '⚽', line1: 'GOOOAL', line2: 'always', bg: '#9fd39f' },
   anime: { big: '頑張れ', line1: 'ANIME BREAK', line2: 'one more episode™', bg: '#c9a8e0' },
 }
 for (const [k, v] of Object.entries(B)) writeFileSync(`public/board/${k}.svg`, print(v))

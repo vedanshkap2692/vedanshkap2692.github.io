@@ -10,9 +10,9 @@ export const notes: Note[] = [
   {
     date: '2026-12-20',
     title: 'About me',
-    body: `Hi, I'm Vedansh. I run the AI & Data Science vertical at FarMart, which mostly means I decide what we build, then build it, then get paged when it misbehaves.
+    body: `Hi, I'm Vedansh. I run the AI & Data Science vertical at FarMart, which mostly means I decide what we build, then build it.
 
-My favourite thing I've made is a voice agent that phones farmers' suppliers in Hindi and books real deals. My second favourite thing is the bug where it confidently invented one. (Fixed. Three causes. Timezones were one of them, obviously.)
+My favourite thing I've made is a voice agent that phones commodity suppliers in Hindi and books real deals.
 
 Before that: a physics nerd. I was in the IPhO cohort in 2020, which is why every slider on this site is secretly a physical constant. Then IIT Bhilai, a computer-vision fellowship at IIT Bombay, and too many hackathons. We won one: 1st nationally at iDEA 2.0, for TraceX.
 

@@ -25,3 +25,6 @@ The plant model and the studio HDRI; see `public/models/CREDITS.md`.
 
 Courier Prime, IBM Plex Mono, Lekton, Jost and Newsreader, loaded from Google
 Fonts under the SIL Open Font Licence. None are in the repository.
+
+Dela Gothic One and Zen Kaku Gothic New are bundled under the SIL Open Font Licence. The globe's
+coastlines come from Natural Earth (public domain) via world-atlas.

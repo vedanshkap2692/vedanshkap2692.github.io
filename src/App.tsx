@@ -34,11 +34,11 @@ export default function App() {
 
   // /projects/<id> opens that tray, and the address follows the tray
   useEffect(() => {
-    const i = projects.findIndex((p) => path.replace(/\/$/, '') === `/projects/${p.id}`)
+    const i = projects.findIndex((p) => path.replace(/\/$/, '') === `/desk/projects/${p.id}`)
     if (i >= 0) setAt({ project: i, slide: 0 })
   }, [path])
   useEffect(() => {
-    if (route === 'projects') history.replaceState(null, '', `/projects/${projects[at.project].id}`)
+    if (route === 'projects') history.replaceState(null, '', `/desk/projects/${projects[at.project].id}`)
   }, [route, at.project])
 
   // the projector advances a slide on the way in, and on every change
@@ -101,7 +101,7 @@ export default function App() {
         <aside className="tldr" aria-label="Quick overview">
           <strong>TL;DR</strong> I run the AI &amp; DS vertical at FarMart. Built a Hindi voice agent (~7,000 real calls), an agentic
           pricing pipeline (97.7% recall), a paper on 2-bit agents, and won a national AML hackathon.{' '}
-          <a href="/projects" onClick={link(go, 'projects')}>Projects</a> · <a href="/lab" onClick={link(go, 'lab')}>Lab</a> ·{' '}
+          <a href="/desk/projects" onClick={link(go, 'projects')}>Projects</a> · <a href="/desk/lab" onClick={link(go, 'lab')}>Lab</a> ·{' '}
           <a href={`mailto:${site.email}`}>Email</a>
           <em>Psst: kick the football.</em>
         </aside>
@@ -109,7 +109,7 @@ export default function App() {
 
       {route !== 'landing' && (
         <nav className="nav">
-          <a href="/" onClick={link(go, 'landing')} className="nav__mark">
+          <a href="/desk" onClick={link(go, 'landing')} className="nav__mark">
             {site.name}
           </a>
           <span className="nav__links">

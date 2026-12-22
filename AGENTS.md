@@ -1,4 +1,23 @@
-# Working on desk-portfolio
+# Working on this site
+
+`/` is the ink site (`src/ink/`, copy in `src/content/work.ts`). The original
+desk (everything below the line) still runs, untouched, at `/desk`.
+
+- **Three inks only:** paper white, black, one spot colour per world. Meshes
+  write tone / spot / id into a buffer (`inkFrag`); `printFrag` turns it into
+  outlines, halftone and colour and ray-traces the black hole. Style changes
+  go in that shader, not in materials.
+- **Every world performs by itself on arrival** and has one gesture. If a scene
+  needs instructions, it is wrong. Nothing blocks the overview strip.
+- Worlds are in `src/ink/worlds/`; `Engine.go()` is the swallow transition.
+- The engine drops print resolution when frames run slow. Reduced motion turns
+  off flashes, shake, speed lines and transitions.
+- In dev, `__e` is the engine and `__w` the worlds, e.g. `__e.held = true`.
+- Phone check: Chrome will not go narrow enough; load pages in 390px iframes.
+
+---
+
+# The desk (`/desk`)
 
 A personal site as one 3D scene with four pages. Read `README.md` for how to
 run it and where things live. This file holds what the code cannot tell you.

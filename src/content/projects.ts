@@ -83,7 +83,7 @@ export const projects: Project[] = [
     stack: ['Python', 'Gemini Live', 'WebSockets', 'Tool calling', 'Postgres', 'AWS ECS/Fargate'],
     details: [
       { heading: 'Background', body: ['FarMart trades commodities with thousands of small suppliers who would rather talk than tap an app. RapidVoice is the agent that does the talking: it calls, reads the live auction board, negotiates in Hindi or English and books the deal into the backend.'] },
-      { heading: 'What I did', body: ['Originated it (first commit, first prod deploy) and own it end to end: architecture, prompts and tools, evaluation, telephony, deployment and the on-call fixes.', 'Root-caused a live hallucination where the agent invented a deal: a timezone bug made expired auctions look live for 5.5 hours a night, the board was empty, and the prompt\'s own "don\'t say X" examples were the only place X appeared. Fixed all three.', 'Caught a tenfold unit risk: spoken quintal vs ton was being transcribed as a bare number. The model now reports the unit it heard, mapped to the backend\'s enum, and unknown stays null instead of a wrong default.'] },
+      { heading: 'What I did', body: ['Originated it (first commit, first prod deploy) and own it end to end: architecture, prompts and tools, evaluation, telephony, deployment and the on-call fixes.'] },
       { heading: 'Method and trade-offs', body: ['Tools over prompt-stuffing: live data is fetched when needed, so the prompt stays small and the agent can\'t quote a stale rate.', 'Every fix ships with a test that fails on the old code first. The suite crossed 650 tests before the first prod deploy.'] },
     ],
     links: [{ label: 'Listen to a real production call', href: CALL }],
