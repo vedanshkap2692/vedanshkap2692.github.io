@@ -53,7 +53,7 @@ uniform vec2 uRes; uniform float uDpr, uTime, uNear, uFar;
 uniform mat4 uInvProj, uCamWorld, uViewProj; uniform vec3 uCam;
 uniform vec3 uHole; uniform float uRs; uniform vec3 uDiskN; uniform float uDisk;
 uniform vec3 uSpotCol; uniform float uInvert, uSpeed, uEat, uIris, uPix, uLevels, uGrid, uSky;
-uniform vec2 uFocus;
+uniform vec2 uFocus; uniform float uLens;
 
 float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -160,7 +160,7 @@ void main() {
   if (!done) {
     // what's behind: meshes, seen along the bent ray
     if (hasHole) {
-      vec4 pr = uViewProj * vec4(uCam + dir * zHole * 2., 1.);
+      vec4 pr = uViewProj * vec4(uCam + normalize(mix(rd, dir, uLens)) * zHole * 2., 1.);
       if (pr.w > 0.) { vec4 g = meshAt(pr.xy / pr.w * .5 + .5, zHole, 1e4, zo);
         if (g.w > .5 || g.z > .5) { ink = max(g.z, dots(g.x, frag)); spot = g.y; done = true; } }
     }

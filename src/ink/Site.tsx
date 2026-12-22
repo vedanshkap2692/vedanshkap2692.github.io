@@ -1,34 +1,54 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react'
-import { education, experience } from '../content/experience'
+import { also, glance, jobs, skills, wins } from '../content/about'
 import { CALL } from '../content/projects'
 import { site } from '../content/site'
 import { work, type Work } from '../content/work'
 import { Engine, still, type World } from './engine'
+import { dayOf, liveYear, nice, stats, year } from './github'
 import * as snd from './sound'
+import { makeCity, type City } from './worlds/city'
+import { freekick, type FreeKick, type Outcome } from './worlds/freekick'
 import { bits, globe, ingest, kick, money, paper, voice, type Bits, type Kick } from './worlds/scenes'
 import { makeHome, type Home } from './worlds/home'
 import './site.css'
 
 type Page = 'home' | 'who' | string
+const TOUCH = matchMedia('(hover: none)').matches
 const LEVELS = [16, 8, 6, 5, 4, 3, 2, 1]
 
 function parse(path: string): Page {
   const p = path.replace(/\/+$/, '')
   if (p === '/who' || p === '/about' || p === '/experience') return 'who'
+  if (p === '/github' || p === '/play') return p.slice(1)
   if (p === '/lab') return 'below-four-bits'
   if (p.startsWith('/projects')) return work.find((w) => p.endsWith('/' + w.id))?.id ?? work[0].id
   return 'home'
 }
-const pathOf = (p: Page) => (p === 'home' ? '/' : p === 'who' ? '/who' : `/projects/${p}`)
+const pathOf = (p: Page) => (p === 'home' ? '/' : p === 'who' ? '/about' : p === 'github' || p === 'play' ? `/${p}` : `/projects/${p}`)
 
+const ORDER: Page[] = ['home', ...work.map((w) => w.id), 'github', 'who', 'play']
+const NAMES: Record<string, string> = { home: 'Home', github: 'A year on GitHub', who: 'About Vedansh', play: 'Free kick', ...Object.fromEntries(work.map((w) => [w.id, w.title])) }
+
+const HELLO = 'I build AI that does real jobs: phoning suppliers, reading paperwork, catching money launderers.'
 const BANGS = [
-  'I run AI and Data Science at FarMart. I also made this page edible.',
+  HELLO,
   'Universe 2. Same guy, different ink.',
   'Universe 3. Gravity still works. I checked.',
   'Universe 4. The gradients vanished. I did not.',
   'Universe 5. You may also read about the work. No pressure. Well, 101 kPa.',
   'Universe 6. You would do well in reinforcement learning.',
 ]
+
+// the hands-free tour: one scene, one sentence, move on
+const year0 = stats(year)
+const TOUR: { page: Page; say: string; sub: string; ms: number }[] = [
+  ...work.map((w) => ({ page: w.id, say: w.tour[0], sub: w.tour[1], ms: w.id === 'below-four-bits' ? 5000 : 4400 })),
+  { page: 'github', say: 'Every tower is a day of my year in code.', sub: `${year0.total} contributions on GitHub`, ms: 6200 },
+]
+
+const ENDS: Record<Outcome, string> = {
+  goal: 'GOAL', saved: 'Saved by a robot', eaten: 'Swallowed. Aim wider.', wide: 'Into the crowd', orbit: 'It is a satellite now',
+}
 
 // what the robot says as its weights are crushed
 const SAYS: Record<number, [string, string]> = {
@@ -66,11 +86,18 @@ export default function Site() {
   const [b, setB] = useState(16)
   const [ups, setUps] = useState(0)
   const [more, setMore] = useState(false)
+  const [tour, setTour] = useState<number | null>(null)
+  const [cal, setCal] = useState(year)
+  const [day, setDay] = useState<{ i: number; x: number; y: number } | null>(null)
+  const [shot, setShot] = useState<{ o: Outcome; goals: number } | null>(null)
+  const [goals, setGoals] = useState(0)
+  const months = useRef<HTMLDivElement>(null)
   const lock = useRef(0)
 
-  const show = useCallback((to: Page, push = true) => {
+  const show = useCallback((to: Page, push: boolean | 'swap' = true) => {
     if (to === pageRef.current) return
-    if (push) history.pushState(null, '', pathOf(to))
+    if (push === 'swap') history.replaceState(null, '', pathOf(to))
+    else if (push) history.pushState(null, '', pathOf(to))
     pageRef.current = to
     root.current?.classList.add('is-leaving')
     lock.current = performance.now() + 1300
@@ -78,8 +105,10 @@ export default function Site() {
       setPage(to)
       setMore(false)
       setHover(null)
+      setShot(null)
+      setUps(0)
       root.current?.classList.remove('is-leaving')
-      document.title = to === 'home' ? 'Vedansh Kapoor. AI & Data Science' : `${work.find((w) => w.id === to)?.title ?? 'Who'}. Vedansh Kapoor`
+      document.title = to === 'home' ? 'Vedansh Kapoor. AI & Data Science' : `${NAMES[to]}. Vedansh Kapoor`
     }
     const e = eng.current
     if (e) e.go(worlds.current[to], swap)
@@ -98,9 +127,27 @@ export default function Site() {
     const home = makeHome()
     const bt = bits()
     const kk = kick()
-    worlds.current = { home, rapidvoice: voice(), rapidingest: ingest(), 'document-ai': paper(), tracex: money(), 'below-four-bits': bt, geostocks: globe(), who: kk }
+    const city = makeCity()
+    const fk = freekick()
+    worlds.current = { home, rapidvoice: voice(), rapidingest: ingest(), 'document-ai': paper(), tracex: money(), 'below-four-bits': bt, geostocks: globe(), who: kk, github: city, play: fk }
     bt.onBits = setB
     kk.onCount = setUps
+    fk.onEnd = (o, n) => { setShot({ o, goals: n }); setGoals(n) }
+    fk.onAim = () => setShot(null)
+    city.onDay = (i, x, y) => setDay(i === null ? null : { i, x, y })
+    city.onMonths = (l) => {
+      const el = months.current
+      if (!el) return
+      while (el.childElementCount < l.length) el.append(document.createElement('span'))
+      ;[...el.children].forEach((c, i) => {
+        const m = l[i], b = c as HTMLElement
+        b.hidden = !m
+        if (!m) return
+        if (b.textContent !== m.name) b.textContent = m.name
+        b.style.transform = `translate(${m.x * innerWidth}px,${m.y * innerHeight}px)`
+      })
+    }
+    void liveYear().then((y) => { city.setYear(y); setCal(y) }, () => {})
     home.onPick = (id) => show(id)
     home.onHoverBody = setHover
     home.onBang = setUni
@@ -132,12 +179,19 @@ export default function Site() {
     e.go(worlds.current[pageRef.current], undefined, true)
     e.start()
     if (import.meta.env.DEV) Object.assign(window, { __e: e, __w: worlds.current })
+    // for the share image: /?settled skips the intro
+    if (import.meta.env.DEV && location.search === '?settled') {
+      const settle = () => { for (let i = 0; i < 240; i++) e.step(1 / 60) }
+      settle()
+      addEventListener('resize', settle)
+    }
 
     const move = (ev: PointerEvent) => e.aim(ev.clientX, ev.clientY)
     const down = (ev: PointerEvent) => {
       snd.wake()
       e.aim(ev.clientX, ev.clientY)
       if (ev.target !== canvas.current) return
+      setTour(null)
       if (e.world.tap?.(e.cast(), e) && pageRef.current !== 'document-ai') return
       e.held = true
     }
@@ -162,16 +216,16 @@ export default function Site() {
   // arrows and the wheel walk through the work
   const at = work.findIndex((w) => w.id === page)
   useEffect(() => {
-    const order: Page[] = ['home', ...work.map((w) => w.id), 'who']
     const turn = (d: number) => {
-      const n = order.indexOf(pageRef.current) + d
-      if (n >= 0 && n < order.length) show(order[n])
+      const n = ORDER.indexOf(pageRef.current) + d
+      setTour(null)
+      if (n >= 0 && n < ORDER.length) show(ORDER[n])
     }
     const key = (ev: KeyboardEvent) => {
       if ((ev.target as HTMLElement).matches?.('input')) return
       if (ev.key === 'ArrowRight') turn(1)
       else if (ev.key === 'ArrowLeft') turn(-1)
-      else if (ev.key === 'Escape') show('home')
+      else if (ev.key === 'Escape') { setTour(null); show('home') }
     }
     const wheel = (ev: WheelEvent) => {
       if (Math.abs(ev.deltaY) < 24 || performance.now() < lock.current || (ev.target as HTMLElement).closest?.('.scrolls')) return
@@ -185,9 +239,32 @@ export default function Site() {
     }
   }, [show])
 
+  /** do this scene's one trick */
+  const perform = useCallback((id: Page) => {
+    const n = eng.current
+    if (!n) return
+    if (id === 'geostocks') n.pointer.set(n.view.phone ? 0 : 0.38, n.view.phone ? 0.45 : 0)
+    worlds.current[id].tap?.(n.cast(), n)
+  }, [])
+  useEffect(() => {
+    if (tour === null) return
+    const s = TOUR[tour]
+    if (!s) {
+      setTour(null)
+      show('who', 'swap')
+      return
+    }
+    show(s.page, tour ? 'swap' : true)
+    const own = ['rapidingest', 'document-ai', 'geostocks'].includes(s.page) // the others start by themselves
+    const a = own ? setTimeout(() => perform(s.page), 1900) : 0
+    const b = setTimeout(() => setTour(tour + 1), s.ms)
+    return () => { clearTimeout(a); clearTimeout(b) }
+  }, [tour, show, perform])
+
   const go = (to: Page) => (ev: MouseEvent) => {
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return
     ev.preventDefault()
+    setTour(null)
     show(to)
   }
   const highlight = (id: string | null) => {
@@ -207,17 +284,20 @@ export default function Site() {
     if (eng.current) eng.current.held = on
   }
   const w = work[at]
+  const st = stats(cal)
+  const next = ORDER[ORDER.indexOf(page) + 1]
   const low = page === 'below-four-bits' ? b : 16
 
   return (
-    <div className={`site${flat ? ' site--flat' : ''}`} ref={root}>
+    <div className={`site${flat ? ' site--flat' : ''}${tour !== null ? ' is-touring' : ''}`} ref={root}>
       <canvas ref={canvas} className="stage-ink" aria-hidden="true" />
       <nav className="top" aria-label="Main">
-        {page !== 'home' && <a href="/" onClick={go('home')} className="chip">Vedansh Kapoor</a>}
+        {page !== 'home' && <a href="/" onClick={go('home')} className="chip chip--home"><span>Vedansh Kapoor</span><span>Home</span></a>}
         <span className="top__right" data-eat>
-          {page === 'home' && <a className="chip" href={pathOf(work[0].id)} onClick={go(work[0].id)}>Work</a>}
-          <a className="chip" href="/who" onClick={go('who')} aria-current={page === 'who' ? 'page' : undefined}>Who</a>
-          <a className="chip" href={`mailto:${site.email}`}>Email</a>
+          <a className="chip" href="/about" onClick={go('who')} aria-current={page === 'who' ? 'page' : undefined}>About</a>
+          <a className="chip" href="/github" onClick={go('github')} aria-current={page === 'github' ? 'page' : undefined}>GitHub</a>
+          <a className="chip" href="/play" onClick={go('play')} aria-current={page === 'play' ? 'page' : undefined}>Play</a>
+          <a className="chip" href={`mailto:${site.email}`}>Email me</a>
           <Mute />
         </span>
       </nav>
@@ -226,7 +306,10 @@ export default function Site() {
         <main className="home">
           <h1 className={flat ? 'flatname' : 'sr'}>Vedansh Kapoor</h1>
           <div className="home__say">
-            <p className="say" data-eat key={uni} aria-live="polite">{BANGS[(uni - 1) % BANGS.length]}</p>
+            <div className="intro" data-eat>
+              <p className="say" key={uni} aria-live="polite">{BANGS[(uni - 1) % BANGS.length]}</p>
+              <p className="sub">I run AI and data science at FarMart, a company that trades farm produce across India.</p>
+            </div>
             {!flat && (
               <button
                 className="hold" data-eat
@@ -238,6 +321,7 @@ export default function Site() {
                 Hold to destroy everything
               </button>
             )}
+            {!flat && <button className="hold hold--tour" data-eat onClick={() => { snd.wake(); setTour(0) }}>Show me around <small>A 35-second tour</small></button>}
           </div>
           <ul className="strip">
             {work.map((x) => (
@@ -255,7 +339,7 @@ export default function Site() {
       {w && (
         <main className="work" key={w.id}>
           <div className="work__text scrolls-sm">
-            <p className="org">{w.org}</p>
+            <p className="org">Project {at + 1} of {work.length}. {w.org}</p>
             <h1>{crushWord(w.title, low)}</h1>
             <p className="line">{w.line}</p>
             {w.id === 'below-four-bits' && <Crusher b={b} set={setBits} />}
@@ -268,8 +352,8 @@ export default function Site() {
               ))}
             </dl>
             <div className="acts">
-              <Gesture w={w} eng={eng} worlds={worlds} />
-              <button className="btn btn--plain" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Close' : 'How it works'}</button>
+              <Gesture w={w} eng={eng} perform={perform} />
+              <button className="btn btn--plain" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Close' : 'The full story'}</button>
               {w.links.map((l) => (
                 <a key={l.href} className="btn btn--plain" href={l.href} target="_blank" rel="noreferrer">{l.label}</a>
               ))}
@@ -283,51 +367,108 @@ export default function Site() {
           )}
           {more && (
             <section className="more scrolls" aria-label={`${w.title}, in more detail`}>
-              {w.more.map((p) => <p key={p}>{p}</p>)}
+              <h2>The problem</h2>
+              <p>{w.how.problem}</p>
+              <h2>What I built</h2>
+              <ul>{w.how.built.map((p) => <li key={p}>{p}</li>)}</ul>
+              <h2>What happened</h2>
+              <p>{w.how.result}</p>
+              <p className="stack"><b>Made with</b> {w.how.stack}</p>
             </section>
           )}
-          <Next to={work[at + 1]?.id ?? 'who'} label={work[at + 1]?.title ?? 'Who built this'} go={go} />
+          <Next to={next} go={go} />
         </main>
       )}
 
       {page === 'who' && (
         <main className="who">
           <div className="who__sheet scrolls">
-            <h1>Physics nerd. Builds AI. Ships it.</h1>
-            <p>
-              I run the AI and Data Science vertical at FarMart: I pick what we build, then I build it. Voice agents, LLM pipelines, document AI, all in production.
-              Before that, the physics olympiad cohort of 2020, IIT Bhilai, and a computer vision fellowship at IIT Bombay.
+            <h1>Hi, I’m Vedansh.</h1>
+            <p className="lead">I build AI systems and put them to work in the real world. If a job is slow, boring and done by hand, I want to see if a machine can do it better.</p>
+            <dl className="glance">
+              {glance.map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x}</dd></div>)}
+            </dl>
+            <p className="reach">
+              <a className="btn" href={`mailto:${site.email}`}>Email me</a>
+              {site.links.slice(0, 2).map((l) => <a key={l.href} className="btn btn--plain" href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}
             </p>
-            <p>Off the clock it is anime, football, and arguing that attention is a very expensive spring.</p>
-            <h2>Trophies</h2>
+            <h2>What I’ve won</h2>
             <ul className="wins">
-              <li><b>1st in India</b> iDEA Hackathon 2.0, Union Bank of India</li>
-              <li><b>Top 0.5%</b> Amazon ML Challenge, rank 334 of 66,800</li>
-              <li><b>Winner</b> Hack-A-Sol 2024, IIIT Raipur</li>
-              <li><b>2020</b> International Physics Olympiad cohort, KVPY fellow</li>
+              {wins.map(([k, x, to]) => <li key={k}><b>{k}</b><span>{x}{to && <> <a href={to} onClick={go(parse(to))}>See it</a></>}</span></li>)}
             </ul>
-            <h2>Where</h2>
-            {experience.map((j) => (
-              <article key={j.start + String(j.company)}>
-                <h3>{j.company as string}</h3>
-                <p className="when">{j.role as string}, {j.start} to {j.end}</p>
-                <ul>{j.bullets.map((x) => <li key={x as string}>{rich(x as string, go)}</li>)}</ul>
+            <h2>What I’m good at</h2>
+            <ul className="wins">
+              {skills.map(([k, x]) => <li key={k}><b>{k}</b><span>{x}</span></li>)}
+            </ul>
+            <h2>Where I’ve worked</h2>
+            {jobs.map((j) => (
+              <article key={j.where}>
+                <h3>{j.where}</h3>
+                <p className="when">{j.what}. {j.when}.</p>
+                <ul>{j.did.map((x) => <li key={x}>{rich(x, go)}</li>)}</ul>
               </article>
             ))}
-            {education.map((s) => (
-              <article key={s.school as string}>
-                <h3>{s.school as string}</h3>
-                <p className="when">{s.degree as string}, {s.start} to {s.end}</p>
-              </article>
-            ))}
+            <h2>Smaller things I’ve built</h2>
+            <ul className="wins">
+              {also.map((x) => <li key={x.name}><b><a href={x.href} target="_blank" rel="noreferrer">{x.name}</a></b><span>{x.what}</span></li>)}
+            </ul>
+            <h2>When I’m not working</h2>
+            <p>Football, anime, and explaining physics to people who did not ask. Go on, kick the ball.</p>
             <p className="bye">
               <a href={`mailto:${site.email}`}>{site.email}</a>
-              {site.links.slice(0, 2).map((l) => <a key={l.href} href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}
-              <a href="/desk">The quiet version of this site</a>
+              <a href="/desk">The first version of this site</a>
             </p>
           </div>
-          {!flat && <p className="ups" aria-live="polite">{ups ? <><b>{ups}</b> {ups === 1 ? 'keepy-uppy' : 'keepy-uppies'}</> : 'Keep the ball up'}</p>}
+          {!flat && <p className="ups" aria-live="polite">{ups ? <><b>{ups}</b> {ups === 1 ? 'keepy-uppy' : 'keepy-uppies'}</> : `${TOUCH ? 'Tap' : 'Click'} the ball. Keep it up.`}</p>}
         </main>
+      )}
+
+      {page === 'github' && (
+        <main className="code">
+          <div className="months" ref={months} aria-hidden="true" />
+          <div className="code__text">
+            <h1>My year in code</h1>
+            <p className="line">My real GitHub calendar, live: {st.total} contributions. Every tower is a day, and taller means I shipped more.</p>
+            <div className="acts">
+              {!flat && <button className="btn" onClick={() => { snd.wake(); (worlds.current.github as City).play() }}>Play my year as music</button>}
+              <a className="btn btn--plain" href="https://github.com/vedanshkap2692" target="_blank" rel="noreferrer">Open my GitHub</a>
+            </div>
+          </div>
+          <dl className="facts code__facts">
+            <div><dt>{st.total}</dt><dd>contributions in the last year</dd></div>
+            <div><dt>{st.active}</dt><dd>active days</dd></div>
+            <div><dt>{st.best}</dt><dd>on my busiest day, {st.bestDay}</dd></div>
+          </dl>
+          {day && cal.counts[day.i] !== undefined && (
+            <p className="tip" style={{ left: Math.min(innerWidth - 110, Math.max(110, day.x * innerWidth)), top: Math.max(110, day.y * innerHeight) }}>
+              <b>{cal.counts[day.i] || 'No'}</b> {cal.counts[day.i] === 1 ? 'contribution' : 'contributions'}, {nice(dayOf(cal, day.i))}
+            </p>
+          )}
+          <Next to={next} go={go} />
+        </main>
+      )}
+
+      {page === 'play' && (
+        <main className="play">
+          <div className="play__text">
+            <h1>{shot ? ENDS[shot.o] : 'Bend it like Einstein'}</h1>
+            {!shot && <p className="line">Gravity bends light, so it can bend a free kick. Aim around the black hole, then let go.</p>}
+          </div>
+          <p className="ups" aria-live="polite">{goals ? <><b>{goals}</b> {goals === 1 ? 'goal' : 'goals'}</> : TOUCH ? 'Drag to aim. Let go to shoot.' : 'Move to aim. Click to shoot.'}</p>
+        </main>
+      )}
+
+      {tour !== null && TOUR[tour] && (
+        <section className="tour" aria-live="polite">
+          <div className="tour__say" key={tour}>
+            <p>{TOUR[tour].say}</p>
+            <p>{TOUR[tour].sub}</p>
+          </div>
+          <div className="tour__bar">
+            {TOUR.map((x, i) => <i key={x.page} className={i < tour ? 'is-done' : i === tour ? 'is-on' : ''} style={{ animationDuration: x.ms + 'ms' }} />)}
+            <button className="btn btn--plain" onClick={() => setTour(null)}>Stop here</button>
+          </div>
+        </section>
       )}
     </div>
   )
@@ -342,48 +483,35 @@ function rich(s: string, go: (p: Page) => (e: MouseEvent) => void): ReactNode {
 
 function Mute() {
   const off = useSyncExternalStore(snd.onSound, snd.isMuted)
-  return <button className="chip" onClick={() => { snd.wake(); snd.toggleMute() }}>{off ? 'Sound off' : 'Sound on'}</button>
+  return <button className="chip chip--mute" aria-pressed={off} onClick={() => { snd.wake(); snd.toggleMute() }}><span>{off ? 'Sound off' : 'Sound on'}</span></button>
 }
 
-function Next({ to, label, go }: { to: Page; label: string; go: (p: Page) => (e: MouseEvent) => void }) {
-  return <a className="next" href={pathOf(to)} onClick={go(to)}>Next: {label}</a>
+function Next({ to, go }: { to: Page; go: (p: Page) => (e: MouseEvent) => void }) {
+  return <a className="next" href={pathOf(to)} onClick={go(to)}>Next: {NAMES[to]}</a>
 }
 
 type Ref<T> = { current: T }
-function Gesture({ w, eng, worlds }: { w: Work; eng: Ref<Engine | null>; worlds: Ref<Record<string, World>> }) {
+function Gesture({ w, eng, perform }: { w: Work; eng: Ref<Engine | null>; perform: (id: string) => void }) {
   const playing = useSyncExternalStore(snd.onSound, snd.callPlaying)
   const e = () => eng.current
   if (w.id === 'below-four-bits') return null
   if (w.id === 'rapidvoice')
-    return <button className="btn" onClick={() => snd.toggleCall(CALL)}>{playing ? 'Hang up' : 'Pick up a real call'}</button>
+    return <button className="btn" onClick={() => snd.toggleCall(CALL)}>{playing ? 'Hang up' : 'Listen to a real call'}</button>
   if (w.id === 'document-ai')
     return (
       <button className="btn" onPointerDown={() => e() && (e()!.held = true)} onKeyDown={(k) => (k.key === ' ' || k.key === 'Enter') && e() && (e()!.held = true)} onKeyUp={() => e() && (e()!.held = false)} onContextMenu={(k) => k.preventDefault()}>
         {w.gesture}
       </button>
     )
-  return (
-    <button
-      className="btn"
-      onClick={() => {
-        const n = e()
-        if (!n) return
-        snd.wake()
-        if (w.id === 'geostocks') n.pointer.set(n.view.phone ? 0 : 0.38, n.view.phone ? 0.45 : 0)
-        worlds.current[w.id].tap?.(n.cast(), n)
-      }}
-    >
-      {w.gesture}
-    </button>
-  )
+  return <button className="btn" onClick={() => { snd.wake(); perform(w.id) }}>{w.gesture}</button>
 }
 
 function Crusher({ b, set }: { b: number; set: (n: number) => void }) {
   return (
     <label className="crusher">
-      <span>Bits per weight: <b>{b}</b></span>
+      <span>Drag to crush. Bits per number: <b>{b}</b></span>
       <input type="range" min={0} max={7} step={1} value={LEVELS.indexOf(b)} aria-valuetext={`${b} bits`} onChange={(ev) => set(LEVELS[+ev.target.value])} />
-      <small>A cartoon of the finding. The real one took 148,168 steps.</small>
+      <small>A cartoon of what we found. The real study checked 148,168 steps.</small>
     </label>
   )
 }

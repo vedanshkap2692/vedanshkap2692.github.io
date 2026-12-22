@@ -110,7 +110,7 @@ export function makeHome(): Home {
         // sit the name right on top of the page's text block
         letterScale = (W * near * 0.9) / width
         left = (-W * near * 0.9) / 2
-        const text = v.h > 700 ? 335 : 290, row = (capH + 0.14) * letterScale
+        const text = v.h > 700 ? 500 : 400, row = (capH + 0.14) * letterScale
         const at = (px: number, n: number) => (0.5 - px / v.h) * H * n + 0.05
         top = at(v.h - text, near) + row * 1.55
         base = clamp((v.h - text) / 380, 0.5, 1) * 0.55

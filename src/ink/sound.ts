@@ -160,3 +160,17 @@ export function callLevels(out: Float32Array) {
   }
   return sum / 32
 }
+
+/** a plucked note, for the year in music */
+export function note(f: number, gain = 0.25) {
+  if (!ctx) return
+  const c = ctx
+  for (const [m, g] of [[1, 1], [2.01, 0.35]]) {
+    const o = c.createOscillator()
+    o.type = 'triangle'
+    o.frequency.value = f * m
+    o.connect(env(c, gain * g, 0.004, 0.55 / m))
+    o.start()
+    o.stop(c.currentTime + 0.7)
+  }
+}

@@ -12,6 +12,8 @@ export interface World {
   spot: string
   grid?: number
   sky?: number
+  /** how much the hole bends the things behind it, 0..1 */
+  lens?: number
   /** the world shares the screen with a text column, so its centre moves over */
   aside?: boolean
   cam: { pos: Vector3; look: Vector3; fov: number }
@@ -66,7 +68,7 @@ export class Engine {
         Object.entries({
           tInk: null, tNormal: null, tDepth: null, uRes: new Vector2(), uDpr: 1, uTime: 0, uNear: 0.1, uFar: 90, uInvProj: new Matrix4(), uCamWorld: new Matrix4(),
           uViewProj: new Matrix4(), uCam: new Vector3(), uHole: this.hole.pos, uRs: 0, uDiskN: new Vector3(0.22, 1, 0.3).normalize(), uDisk: 1, uSpotCol: this.spotNow,
-          uInvert: 0, uSpeed: 0, uEat: 0, uIris: 9, uPix: 1, uLevels: 0, uGrid: 0, uSky: 0, uFocus: new Vector2(0.5, 0.5),
+          uInvert: 0, uSpeed: 0, uEat: 0, uIris: 9, uPix: 1, uLevels: 0, uGrid: 0, uSky: 0, uFocus: new Vector2(0.5, 0.5), uLens: 1,
         }).map(([k, value]) => [k, { value }]),
       ),
     })
@@ -249,6 +251,7 @@ export class Engine {
     u.uEat.value = eat
     u.uIris.value = iris
     u.uGrid.value = this.world.grid ?? 0
+    u.uLens.value = this.world.lens ?? 1
     u.uSky.value = this.world.sky ?? 0
     u.uInvProj.value.copy(this.cam.projectionMatrixInverse)
     u.uCamWorld.value.copy(this.cam.matrixWorld)

@@ -9,6 +9,11 @@ desk (everything below the line) still runs, untouched, at `/desk`.
   go in that shader, not in materials.
 - **Every world performs by itself on arrival** and has one gesture. If a scene
   needs instructions, it is wrong. Nothing blocks the overview strip.
+- **Write for a stranger.** Say what a thing does before its name or its metric;
+  no unexplained jargon. Copy is in `src/content/work.ts` and `about.ts`.
+- `/github` reads the public calendar live and falls back to `calendar.json`,
+  which `scripts/deploy.sh` refreshes. `/play` is one scene, not a game.
+- The tour (`TOUR` in `Site.tsx`) must stay under 40 seconds and need no input.
 - Worlds are in `src/ink/worlds/`; `Engine.go()` is the swallow transition.
 - The engine drops print resolution when frames run slow. Reduced motion turns
   off flashes, shake, speed lines and transitions.
