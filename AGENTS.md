@@ -10,7 +10,8 @@ desk (everything below the line) still runs, untouched, at `/desk`.
 - **Every world performs by itself on arrival** and has one gesture. If a scene
   needs instructions, it is wrong. Nothing blocks the overview strip.
 - **Write for a stranger.** Say what a thing does before its name or its metric;
-  no unexplained jargon. Copy is in `src/content/work.ts` and `about.ts`.
+  no unexplained jargon. Project titles say what the thing is; internal and
+  repo names (RapidVoice, TraceX) appear only as `aka`. Copy is in `src/content/work.ts` and `about.ts`.
 - `/github` reads the public calendar live and falls back to `calendar.json`,
   which `scripts/deploy.sh` refreshes. `/play` is one scene, not a game.
 - The tour (`TOUR` in `Site.tsx`) must stay under 40 seconds and need no input.

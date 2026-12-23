@@ -29,7 +29,7 @@ const pathOf = (p: Page) => (p === 'home' ? '/' : p === 'who' ? '/about' : p ===
 const ORDER: Page[] = ['home', ...work.map((w) => w.id), 'github', 'who', 'play']
 const NAMES: Record<string, string> = { home: 'Home', github: 'A year on GitHub', who: 'About Vedansh', play: 'Free kick', ...Object.fromEntries(work.map((w) => [w.id, w.title])) }
 
-const HELLO = 'I build AI that does real jobs: phoning suppliers, reading paperwork, catching money launderers.'
+const HELLO = 'I build AI that does real jobs: negotiating by phone, filing paperwork, catching money launderers.'
 const BANGS = [
   HELLO,
   'Universe 2. Same guy, different ink.',
@@ -43,7 +43,7 @@ const BANGS = [
 const year0 = stats(year)
 const TOUR: { page: Page; say: string; sub: string; ms: number }[] = [
   ...work.map((w) => ({ page: w.id, say: w.tour[0], sub: w.tour[1], ms: w.id === 'below-four-bits' ? 5000 : 4400 })),
-  { page: 'github', say: 'Every tower is a day of my year in code.', sub: `${year0.total} contributions on GitHub`, ms: 6200 },
+  { page: 'github', say: 'Every tower is one day of my year in code.', sub: `${year0.total} pieces of work logged on GitHub`, ms: 6200 },
 ]
 
 const ENDS: Record<Outcome, string> = {
@@ -52,13 +52,13 @@ const ENDS: Record<Outcome, string> = {
 
 // what the robot says as its weights are crushed
 const SAYS: Record<number, [string, string]> = {
-  16: ['get_weather(city="Jaipur")', 'Tool called.'],
-  8: ['get_weather(city="Jaipur")', 'Tool called.'],
-  6: ['get_weather(city="Jaipur")', 'Tool called. Sweating slightly.'],
-  5: ['get_weather(city="Jaipu")', 'Tool called, technically.'],
+  16: ['get_weather(city="Jaipur")', 'Asked for the weather. Correct.'],
+  8: ['get_weather(city="Jaipur")', 'Half the size. Still correct.'],
+  6: ['get_weather(city="Jaipur")', 'Correct. Sweating slightly.'],
+  5: ['get_weather(city="Jaipu")', 'Jaipu is not a city.'],
   4: ['get_weather(city=', 'Lost its train of thought.'],
   3: ['Sure! I will now check the weather.', 'It did not check the weather.'],
-  2: ['The weather is weather.', 'No tool. Full confidence.'],
+  2: ['The weather is weather.', 'Wrong. Full confidence.'],
   1: ['yes', 'Ready for management.'],
 }
 function crushNumber(s: string, b: number) {
@@ -308,7 +308,7 @@ export default function Site() {
           <div className="home__say">
             <div className="intro" data-eat>
               <p className="say" key={uni} aria-live="polite">{BANGS[(uni - 1) % BANGS.length]}</p>
-              <p className="sub">I run AI and data science at FarMart, a company that trades farm produce across India.</p>
+              <p className="sub">I own AI and data science at FarMart, a company that trades farm produce across India.</p>
             </div>
             {!flat && (
               <button
@@ -373,7 +373,7 @@ export default function Site() {
               <ul>{w.how.built.map((p) => <li key={p}>{p}</li>)}</ul>
               <h2>What happened</h2>
               <p>{w.how.result}</p>
-              <p className="stack"><b>Made with</b> {w.how.stack}</p>
+              <p className="stack"><b>Made with</b> {w.how.stack}{w.aka && <><br /><b>Also known as</b> {w.aka}</>}</p>
             </section>
           )}
           <Next to={next} go={go} />
@@ -384,7 +384,7 @@ export default function Site() {
         <main className="who">
           <div className="who__sheet scrolls">
             <h1>Hi, I’m Vedansh.</h1>
-            <p className="lead">I build AI systems and put them to work in the real world. If a job is slow, boring and done by hand, I want to see if a machine can do it better.</p>
+            <p className="lead">I build AI that takes over slow, repetitive work, and I run it in the real world. So far it has made about 7,000 phone calls and filed over 10 million rupees of claims.</p>
             <dl className="glance">
               {glance.map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x}</dd></div>)}
             </dl>
@@ -428,15 +428,15 @@ export default function Site() {
           <div className="months" ref={months} aria-hidden="true" />
           <div className="code__text">
             <h1>My year in code</h1>
-            <p className="line">My real GitHub calendar, live: {st.total} contributions. Every tower is a day, and taller means I shipped more.</p>
+            <p className="line">GitHub logs every piece of work a programmer saves. This is my real log, live. Each tower is a day, and taller means a busier one.</p>
             <div className="acts">
               {!flat && <button className="btn" onClick={() => { snd.wake(); (worlds.current.github as City).play() }}>Play my year as music</button>}
               <a className="btn btn--plain" href="https://github.com/vedanshkap2692" target="_blank" rel="noreferrer">Open my GitHub</a>
             </div>
           </div>
           <dl className="facts code__facts">
-            <div><dt>{st.total}</dt><dd>contributions in the last year</dd></div>
-            <div><dt>{st.active}</dt><dd>active days</dd></div>
+            <div><dt>{st.total}</dt><dd>contributions (saved pieces of work) in a year</dd></div>
+            <div><dt>{st.active}</dt><dd>days with work logged</dd></div>
             <div><dt>{st.best}</dt><dd>on my busiest day, {st.bestDay}</dd></div>
           </dl>
           {day && cal.counts[day.i] !== undefined && (
@@ -509,9 +509,9 @@ function Gesture({ w, eng, perform }: { w: Work; eng: Ref<Engine | null>; perfor
 function Crusher({ b, set }: { b: number; set: (n: number) => void }) {
   return (
     <label className="crusher">
-      <span>Drag to crush. Bits per number: <b>{b}</b></span>
+      <span>Drag to shrink the AI. Bits per number: <b>{b}</b></span>
       <input type="range" min={0} max={7} step={1} value={LEVELS.indexOf(b)} aria-valuetext={`${b} bits`} onChange={(ev) => set(LEVELS[+ev.target.value])} />
-      <small>A cartoon of what we found. The real study checked 148,168 steps.</small>
+      <small>Fewer bits, smaller AI. This is a cartoon of what we found.</small>
     </label>
   )
 }
