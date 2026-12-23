@@ -10,6 +10,8 @@ import { makeCity, type City } from './worlds/city'
 import { freekick, type FreeKick, type Outcome } from './worlds/freekick'
 import { bits, globe, ingest, kick, money, paper, voice, type Bits, type Kick } from './worlds/scenes'
 import { makeHome, type Home } from './worlds/home'
+import { makeRig, type Label, type Rig } from './worlds/rig'
+import { Story, storyAt } from './Story'
 import './site.css'
 
 type Page = 'home' | 'who' | string
@@ -27,7 +29,7 @@ function parse(path: string): Page {
 const pathOf = (p: Page) => (p === 'home' ? '/' : p === 'who' ? '/about' : p === 'github' || p === 'play' ? `/${p}` : `/projects/${p}`)
 
 const ORDER: Page[] = ['home', ...work.map((w) => w.id), 'github', 'who', 'play']
-const NAMES: Record<string, string> = { home: 'Home', github: 'A year on GitHub', who: 'About Vedansh', play: 'Free kick', ...Object.fromEntries(work.map((w) => [w.id, w.title])) }
+const NAMES: Record<string, string> = { home: 'Home', github: 'A year on GitHub', who: 'About Vedansh', play: 'Free kick', ...Object.fromEntries(work.map((w) => [w.id, w.short])) }
 
 const HELLO = 'I build AI that does real jobs: negotiating by phone, filing paperwork, catching money launderers.'
 const BANGS = [
@@ -49,6 +51,8 @@ const TOUR: { page: Page; say: string; sub: string; ms: number }[] = [
 const ENDS: Record<Outcome, string> = {
   goal: 'GOAL', saved: 'Saved by a robot', eaten: 'Swallowed. Aim wider.', wide: 'Into the crowd', orbit: 'It is a satellite now',
 }
+
+const RAIL = [['Overview', '.hero'], ['Problem', '.ch--scale'], ['System', '.ch--system'], ['Decisions', '.ch--hard'], ['Results', '.ch--results']] as const
 
 // what the robot says as its weights are crushed
 const SAYS: Record<number, [string, string]> = {
@@ -85,7 +89,9 @@ export default function Site() {
   const [hover, setHover] = useState<string | null>(null)
   const [b, setB] = useState(16)
   const [ups, setUps] = useState(0)
-  const [more, setMore] = useState(false)
+  const [chapter, setChapter] = useState(0)
+  const pins = useRef<HTMLDivElement>(null)
+  const edge = useRef(0)
   const [tour, setTour] = useState<number | null>(null)
   const [cal, setCal] = useState(year)
   const [day, setDay] = useState<{ i: number; x: number; y: number } | null>(null)
@@ -93,17 +99,19 @@ export default function Site() {
   const [goals, setGoals] = useState(0)
   const months = useRef<HTMLDivElement>(null)
   const lock = useRef(0)
+  const stage = useRef<string>(page)
 
   const show = useCallback((to: Page, push: boolean | 'swap' = true) => {
     if (to === pageRef.current) return
     if (push === 'swap') history.replaceState(null, '', pathOf(to))
     else if (push) history.pushState(null, '', pathOf(to))
     pageRef.current = to
+    stage.current = to
     root.current?.classList.add('is-leaving')
     lock.current = performance.now() + 1300
     const swap = () => {
       setPage(to)
-      setMore(false)
+      setChapter(0)
       setHover(null)
       setShot(null)
       setUps(0)
@@ -145,6 +153,22 @@ export default function Site() {
         if (!m) return
         if (b.textContent !== m.name) b.textContent = m.name
         b.style.transform = `translate(${m.x * innerWidth}px,${m.y * innerHeight}px)`
+      })
+    }
+    const rig = makeRig()
+    worlds.current.rig = rig
+    rig.onLabels = (l: Label[]) => {
+      const el = pins.current
+      if (!el) return
+      while (el.childElementCount < l.length) el.append(document.createElement('span'))
+      ;[...el.children].forEach((c, i) => {
+        const m = l[i], b = c as HTMLElement
+        b.hidden = !m
+        if (!m) return
+        if (b.textContent !== m.text) b.textContent = m.text
+        const k = `pin pin--${m.kind}${m.hot ? ' is-hot' : ''}`
+        if (b.className !== k) b.className = k
+        b.style.transform = `translate(${m.x * innerWidth}px,${m.y * innerHeight}px) translate(-50%,-50%)`
       })
     }
     void liveYear().then((y) => { city.setYear(y); setCal(y) }, () => {})
@@ -190,9 +214,11 @@ export default function Site() {
     const down = (ev: PointerEvent) => {
       snd.wake()
       e.aim(ev.clientX, ev.clientY)
-      if (ev.target !== canvas.current) return
+      const el = ev.target as HTMLElement
+      const open = el === canvas.current || (ev.pointerType === 'mouse' && !!el.closest('.story') && !el.closest('a,button,input,label,h1,p,.panel'))
+      if (!open) return
       setTour(null)
-      if (e.world.tap?.(e.cast(), e) && pageRef.current !== 'document-ai') return
+      if (e.world.tap?.(e.cast(), e) && !(pageRef.current === 'document-ai' && e.world !== worlds.current.rig)) return
       e.held = true
     }
     const up = () => (e.held = false)
@@ -223,12 +249,22 @@ export default function Site() {
     }
     const key = (ev: KeyboardEvent) => {
       if ((ev.target as HTMLElement).matches?.('input')) return
-      if (ev.key === 'ArrowRight') turn(1)
+      const st = document.querySelector<HTMLElement>('.story')
+      if (st && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
+        if (!st.contains(document.activeElement)) st.scrollBy({ top: (ev.key === 'ArrowDown' ? 0.7 : -0.7) * innerHeight, behavior: still ? 'auto' : 'smooth' })
+      } else if (ev.key === 'ArrowRight') turn(1)
       else if (ev.key === 'ArrowLeft') turn(-1)
       else if (ev.key === 'Escape') { setTour(null); show('home') }
     }
     const wheel = (ev: WheelEvent) => {
-      if (Math.abs(ev.deltaY) < 24 || performance.now() < lock.current || (ev.target as HTMLElement).closest?.('.scrolls')) return
+      const st = (ev.target as HTMLElement).closest?.<HTMLElement>('.story')
+      if (st) { // a page change needs a fresh push against the end, not leftover momentum
+        const end = ev.deltaY < 0 ? st.scrollTop <= 1 : st.scrollTop + st.clientHeight >= st.scrollHeight - 2
+        const calm = performance.now() - edge.current > 260
+        edge.current = performance.now()
+        if (!end || !calm) return
+      }
+      if (Math.abs(ev.deltaY) < 24 || performance.now() < lock.current || (!st && (ev.target as HTMLElement).closest?.('.scrolls'))) return
       turn(ev.deltaY > 0 ? 1 : -1)
     }
     addEventListener('keydown', key)
@@ -260,6 +296,25 @@ export default function Site() {
     const b = setTimeout(() => setTour(tour + 1), s.ms)
     return () => { clearTimeout(a); clearTimeout(b) }
   }, [tour, show, perform])
+
+  /** the scroll position is the timeline: it picks the world and drives the cubes */
+  const onStory = (el: HTMLElement) => {
+    const x = work.find((k) => k.id === pageRef.current), e = eng.current, rig = worlds.current.rig as Rig | undefined
+    if (!x || !e || !rig) return
+    const p = storyAt(el)
+    setChapter(p < -0.5 ? 0 : p < 0.5 ? 1 : p < x.story.stages.length + 1.5 ? 2 : p < x.story.stages.length + 2.5 ? 3 : 4)
+    rig.p = Math.max(0, p)
+    const to = p > -0.5 ? 'rig' : x.id
+    if (stage.current === to || root.current?.classList.contains('is-leaving')) return
+    stage.current = to
+    if (to === 'rig') rig.show(x.story, x.spot)
+    snd.stopCall()
+    e.go(worlds.current[to])
+  }
+  const jump = (sel: string) => {
+    const el = document.querySelector<HTMLElement>('.story'), to = el?.querySelector<HTMLElement>(sel)
+    if (el && to) el.scrollTo({ top: to.offsetTop + to.offsetHeight / 2 - el.clientHeight / 2, behavior: still ? 'auto' : 'smooth' })
+  }
 
   const go = (to: Page) => (ev: MouseEvent) => {
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return
@@ -327,7 +382,7 @@ export default function Site() {
             {work.map((x) => (
               <li key={x.id} data-eat>
                 <a href={pathOf(x.id)} onClick={go(x.id)} className={hover === x.id ? 'is-hot' : ''} onPointerEnter={() => highlight(x.id)} onPointerLeave={() => highlight(null)} onFocus={() => highlight(x.id)} onBlur={() => highlight(null)}>
-                  <b>{x.title}</b>
+                  <b>{x.short}</b>
                   <span>{x.brag}</span>
                 </a>
               </li>
@@ -338,45 +393,47 @@ export default function Site() {
 
       {w && (
         <main className="work" key={w.id}>
-          <div className="work__text scrolls-sm">
-            <p className="org">Project {at + 1} of {work.length}. {w.org}</p>
-            <h1>{crushWord(w.title, low)}</h1>
-            <p className="line">{w.line}</p>
-            {w.id === 'below-four-bits' && <Crusher b={b} set={setBits} />}
-            <dl className="facts">
-              {w.facts.map(([n, l]) => (
-                <div key={l}>
-                  <dt>{crushNumber(n, low)}</dt>
-                  <dd>{l}</dd>
+          <div className="pins" ref={pins} aria-hidden="true" />
+          <div className="story scrolls" tabIndex={-1} onScroll={(ev) => onStory(ev.currentTarget)}>
+            <section className="hero" data-p="-1">
+              <div className="work__text">
+                <p className="org">Project {at + 1} of {work.length}. {w.org}</p>
+                <h1 aria-label={w.title}>{crushWord(w.title, low).split(' ').map((x, i) => <span key={i} style={{ animationDelay: `${0.32 + i * 0.07}s` }}>{x} </span>)}</h1>
+                <p className="line">{w.line}</p>
+                {w.id === 'below-four-bits' && <Crusher b={b} set={setBits} />}
+                <dl className="facts">
+                  {w.facts.map(([n, l]) => (
+                    <div key={l}>
+                      <dt>{crushNumber(n, low)}</dt>
+                      <dd>{l}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="acts">
+                  <button className="btn" onClick={() => jump('.ch--scale')}>See how it works</button>
+                  <Gesture w={w} eng={eng} perform={perform} />
+                  {w.links.map((l) => (
+                    <a key={l.href} className="btn btn--plain" href={l.href} target="_blank" rel="noreferrer">{l.label}</a>
+                  ))}
                 </div>
-              ))}
-            </dl>
-            <div className="acts">
-              <Gesture w={w} eng={eng} perform={perform} />
-              <button className="btn btn--plain" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Close' : 'The full story'}</button>
-              {w.links.map((l) => (
-                <a key={l.href} className="btn btn--plain" href={l.href} target="_blank" rel="noreferrer">{l.label}</a>
-              ))}
-            </div>
-          </div>
-          {w.id === 'below-four-bits' && (
-            <figure className={`bubble bubble--${b}`}>
-              <blockquote>{SAYS[b][0]}</blockquote>
-              <figcaption>{SAYS[b][1]}</figcaption>
-            </figure>
-          )}
-          {more && (
-            <section className="more scrolls" aria-label={`${w.title}, in more detail`}>
-              <h2>The problem</h2>
-              <p>{w.how.problem}</p>
-              <h2>What I built</h2>
-              <ul>{w.how.built.map((p) => <li key={p}>{p}</li>)}</ul>
-              <h2>What happened</h2>
-              <p>{w.how.result}</p>
-              <p className="stack"><b>Made with</b> {w.how.stack}{w.aka && <><br /><b>Also known as</b> {w.aka}</>}</p>
+              </div>
+              {w.id === 'below-four-bits' && (
+                <figure className={`bubble bubble--${b}`}>
+                  <blockquote>{SAYS[b][0]}</blockquote>
+                  <figcaption>{SAYS[b][1]}</figcaption>
+                </figure>
+              )}
+              <Next to={next} go={go} />
             </section>
-          )}
-          <Next to={next} go={go} />
+            <Story w={w}>
+              <a className="btn" href={pathOf(next)} onClick={go(next)}>Next: {NAMES[next]}</a>
+              <a className="btn btn--plain" href={`mailto:${site.email}`}>Email me about this</a>
+              {w.links.map((l) => <a key={l.href} className="btn btn--plain" href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}
+            </Story>
+          </div>
+          <ol className="rail" aria-label="Chapters">
+            {RAIL.map(([name, sel], i) => <li key={name}><button aria-current={chapter === i ? 'step' : undefined} onClick={() => jump(sel)}>{name}</button></li>)}
+          </ol>
         </main>
       )}
 
@@ -496,14 +553,14 @@ function Gesture({ w, eng, perform }: { w: Work; eng: Ref<Engine | null>; perfor
   const e = () => eng.current
   if (w.id === 'below-four-bits') return null
   if (w.id === 'rapidvoice')
-    return <button className="btn" onClick={() => snd.toggleCall(CALL)}>{playing ? 'Hang up' : 'Listen to a real call'}</button>
+    return <button className="btn btn--plain" onClick={() => snd.toggleCall(CALL)}>{playing ? 'Hang up' : 'Listen to a real call'}</button>
   if (w.id === 'document-ai')
     return (
-      <button className="btn" onPointerDown={() => e() && (e()!.held = true)} onKeyDown={(k) => (k.key === ' ' || k.key === 'Enter') && e() && (e()!.held = true)} onKeyUp={() => e() && (e()!.held = false)} onContextMenu={(k) => k.preventDefault()}>
+      <button className="btn btn--plain" onPointerDown={() => e() && (e()!.held = true)} onKeyDown={(k) => (k.key === ' ' || k.key === 'Enter') && e() && (e()!.held = true)} onKeyUp={() => e() && (e()!.held = false)} onContextMenu={(k) => k.preventDefault()}>
         {w.gesture}
       </button>
     )
-  return <button className="btn" onClick={() => { snd.wake(); perform(w.id) }}>{w.gesture}</button>
+  return <button className="btn btn--plain" onClick={() => { snd.wake(); perform(w.id) }}>{w.gesture}</button>
 }
 
 function Crusher({ b, set }: { b: number; set: (n: number) => void }) {

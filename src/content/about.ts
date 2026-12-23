@@ -27,7 +27,7 @@ export const jobs: { where: string; what: string; when: string; did: string[] }[
     where: 'FarMart', what: 'Data Scientist, owner of AI and data science', when: 'Aug 2025 to now',
     did: [
       'FarMart trades farm produce across India. I own its AI from end to end: deciding what to build, building it and running it.',
-      'That includes [an AI that negotiates by phone](/projects/rapidvoice), [one that turns WhatsApp messages into auctions](/projects/rapidingest) and [one that files paperwork](/projects/document-ai).',
+      'That includes a [voice-to-voice telephony agent](/projects/rapidvoice), an [event-based pricing pipeline](/projects/rapidingest) and [million-scale document extraction](/projects/document-ai).',
       'Joined as an intern in August 2025, full-time from January 2026.',
     ],
   },

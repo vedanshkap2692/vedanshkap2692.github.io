@@ -9,9 +9,15 @@ desk (everything below the line) still runs, untouched, at `/desk`.
   go in that shader, not in materials.
 - **Every world performs by itself on arrival** and has one gesture. If a scene
   needs instructions, it is wrong. Nothing blocks the overview strip.
-- **Write for a stranger.** Say what a thing does before its name or its metric;
-  no unexplained jargon. Project titles say what the thing is; internal and
-  repo names (RapidVoice, TraceX) appear only as `aka`. Copy is in `src/content/work.ts` and `about.ts`.
+- **Write for a stranger, title for a recruiter.** Titles are the standard
+  industry term (Voice-to-Voice Telephony Agent), never a product name or a cute
+  one; internal names appear only as `aka`. Case studies are detailed, but every
+  sentence must make sense to an outsider. Copy: `src/content/work.ts`, `about.ts`.
+- **A project page is one scroll.** The hero plays that project's own world; past
+  it, `worlds/rig.ts` takes over: one swarm of cubes that becomes the problem's
+  number, the system (`story.stages`, icons in `icons.ts`), the charts
+  (`story.bars`) and black-hole food. Sections in `Story.tsx` declare `data-p`,
+  and the scroll position between them is the timeline. A new project is data only.
 - `/github` reads the public calendar live and falls back to `calendar.json`,
   which `scripts/deploy.sh` refreshes. `/play` is one scene, not a game.
 - The tour (`TOUR` in `Site.tsx`) must stay under 40 seconds and need no input.

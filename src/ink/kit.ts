@@ -50,6 +50,10 @@ export class Swarm {
   paint(i: number, tone: number, spot: number) {
     this.ink.setXYZ(i, tone, spot, 0)
   }
+  /** outlines run between shapes: give neighbours one id and they read as a single solid */
+  weld(i: number, on: boolean) {
+    this.ink.setZ(i, on ? 0.5 - Math.fround(i * 0.6180339) : 0)
+  }
   flush(paint = false) {
     this.mesh.instanceMatrix.needsUpdate = true
     if (paint) this.ink.needsUpdate = true
